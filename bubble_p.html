@@ -481,7 +481,8 @@ async function initialize() {
     await sendFacebookConfig(config);
   } finally {
     if (shouldOpenActivity) {
-      await send('openactivity', { url: activityUrl });
+      await send('show');
+      await send('openactivity', { url: activityUrl, auto: true });
     } else {
       await send('show');
     }
