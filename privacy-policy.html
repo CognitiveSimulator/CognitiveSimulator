@@ -389,6 +389,16 @@
 
   <script>
     document.getElementById('year').textContent = String(new Date().getFullYear());
+    document.addEventListener('click', function (event) {
+      var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link) return;
+      var href = link.getAttribute('href') || '';
+      if (!/^(https?:|mailto:)/i.test(href)) return;
+      if (window.iosapp && typeof window.iosapp.postMessage === 'function') {
+        event.preventDefault();
+        window.iosapp.postMessage('openwindow', JSON.stringify({ url: link.href || href }));
+      }
+    });
   </script>
 </body>
 </html>
