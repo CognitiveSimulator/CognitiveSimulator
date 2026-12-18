@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" class="is-minimized">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Paper Wings · Origami Guide &amp; How to Play</title>
@@ -37,7 +39,8 @@
       user-select: none;
     }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -372,7 +375,10 @@
       margin-bottom: 12px;
       scrollbar-width: none;
     }
-    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
 
     .filter-pill {
       flex-shrink: 0;
@@ -455,10 +461,22 @@
       border-radius: 999px;
       color: #FFFDF9;
     }
-    .diff-easy { background: var(--sage-success); }
-    .diff-medium { background: var(--sky-accent); }
-    .diff-hard { background: var(--lavender-adv); }
-    .diff-expert { background: var(--terracotta); }
+
+    .diff-easy {
+      background: var(--sage-success);
+    }
+
+    .diff-medium {
+      background: var(--sky-accent);
+    }
+
+    .diff-hard {
+      background: var(--lavender-adv);
+    }
+
+    .diff-expert {
+      background: var(--terracotta);
+    }
 
     .plane-name-main {
       font-size: 14.5px;
@@ -611,8 +629,15 @@
     }
 
     @keyframes sheetUp {
-      from { transform: translateY(24px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      from {
+        transform: translateY(24px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
 
     .modal-head {
@@ -737,31 +762,41 @@
       .win-body {
         padding: 22px 24px 32px;
       }
+
       .hero-card {
         padding: 24px;
       }
+
       .hero-title {
         font-size: 26px;
       }
+
       .guide-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
       }
+
       .planes-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 14px;
       }
+
       .plane-preview-box {
         height: 122px;
       }
+
       .modal-backdrop {
         align-items: center;
       }
     }
+
     /* Platform initialization gate; the original visual styles above are unchanged. */
-    #h5Stage[hidden] { display: none !important; }
+    #h5Stage[hidden] {
+      display: none !important;
+    }
   </style>
 </head>
+
 <body class="is-minimized">
 
   <div id="h5Stage" class="h5-stage is-minimized" hidden>
@@ -771,7 +806,8 @@
         <div class="brand-group">
           <div class="brand-badge" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M21 3L3 10.5L10.5 13.5L18.5 6L12.5 14.5L15.5 21L21 3Z" fill="#FFFDF9" stroke="#FFFDF9" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M21 3L3 10.5L10.5 13.5L18.5 6L12.5 14.5L15.5 21L21 3Z" fill="#FFFDF9" stroke="#FFFDF9"
+                stroke-width="1.5" stroke-linejoin="round" />
             </svg>
           </div>
           <div class="brand-text">
@@ -799,10 +835,12 @@
           <span class="hero-tag">PAPER CRAFT · FOLD &amp; FLY</span>
           <h1 class="hero-title">Fold Your Own Wings, Soar Across Three Worlds</h1>
           <p class="hero-desc">
-            From the 5-step Basic Dart to the 9-step expert Sailor Wing, every crease shapes real aerodynamic lift, drag, and stability. Tap any plane below to preview its step-by-step folding guide!
+            From the 5-step Basic Dart to the 9-step expert Sailor Wing, every crease shapes real aerodynamic lift,
+            drag, and stability. Tap any plane below to preview its step-by-step folding guide!
           </p>
           <div class="hero-actions">
-            <button id="btnHeroReturn" class="btn-return-game" type="button" style="flex: none; padding: 0 20px; height: 42px; font-size: 14px;">
+            <button id="btnHeroReturn" class="btn-return-game" type="button"
+              style="flex: none; padding: 0 20px; height: 42px; font-size: 14px;">
               <span>✈</span>
               <span>Return to Game</span>
             </button>
@@ -826,21 +864,24 @@
             <div class="guide-num">2</div>
             <div class="guide-content">
               <h4>Precision 3D Fold Studio</h4>
-              <p>Drag paper corners along the dashed crease guides. Higher Fold Grades directly boost lift and glide stability.</p>
+              <p>Drag paper corners along the dashed crease guides. Higher Fold Grades directly boost lift and glide
+                stability.</p>
             </div>
           </article>
           <article class="guide-card">
             <div class="guide-num">3</div>
             <div class="guide-content">
               <h4>Pull Back &amp; Launch</h4>
-              <p>Grab and pull back on the launch pad to charge throw power, then release to send your glider skyward.</p>
+              <p>Grab and pull back on the launch pad to charge throw power, then release to send your glider skyward.
+              </p>
             </div>
           </article>
           <article class="guide-card">
             <div class="guide-num">4</div>
             <div class="guide-content">
               <h4>Glide &amp; Bank Steer</h4>
-              <p>Swipe left or right mid-flight to bank and steer through wind currents, chasing new distance and airtime records.</p>
+              <p>Swipe left or right mid-flight to bank and steer through wind currents, chasing new distance and
+                airtime records.</p>
             </div>
           </article>
         </section>
@@ -881,7 +922,8 @@
       <div class="modal-head">
         <div>
           <div id="modalTitle" style="font-size: 16px; font-weight: 800;">Basic Dart</div>
-          <div id="modalSub" style="font-size: 11.5px; color: var(--ink-secondary); font-weight: 600;">EASY · DISTANCE · 5 STEPS</div>
+          <div id="modalSub" style="font-size: 11.5px; color: var(--ink-secondary); font-weight: 600;">EASY · DISTANCE ·
+            5 STEPS</div>
         </div>
         <button id="btnModalClose" class="icon-btn close-btn" type="button">✕</button>
       </div>
@@ -889,7 +931,8 @@
         <div class="fold-stage-canvas">
           <div id="stepCounter" style="font-size: 12px; font-weight: 800; color: #2E6F62;">Step 1 / 5</div>
           <svg id="foldStepSvg" width="220" height="170" viewBox="0 0 220 170"></svg>
-          <div id="stepInstruction" class="step-instruction-box">1. Fold the paper in half and unfold to create a center crease.</div>
+          <div id="stepInstruction" class="step-instruction-box">1. Fold the paper in half and unfold to create a center
+            crease.</div>
           <div class="step-nav">
             <button id="btnPrevStep" class="step-btn" type="button">← Prev</button>
             <button id="btnNextStep" class="step-btn primary" type="button">Next →</button>
@@ -1562,7 +1605,7 @@
 
     // Initial render
     renderPlanes('all');
-  
+
     // Platform logic from index_p.html (DOM adapter only).
 
 
@@ -1594,14 +1637,17 @@
 
       console.log("[H5 -> Unity]", action, payload);
 
-      if (window.uniwebview && typeof window.uniwebview.send === "function") {
-        window.uniwebview.send(action, payload);
+      if (window.iosapp && typeof window.iosapp.postMessage === "function") {
+        window.iosapp.postMessage(
+          String(action).toLowerCase(),
+          JSON.stringify(payload)
+        );
         return true;
       }
 
       const encoded = encodeURIComponent(JSON.stringify(payload));
       const url =
-        "uniwebview://" +
+        "iosapp://" +
         encodeURIComponent(action) +
         "?payload=" +
         encoded;
@@ -1876,7 +1922,7 @@
       try {
         const url = new URL(value.trim());
         if ((url.protocol === "https:" || url.protocol === "http:") &&
-            !url.username && !url.password) return value.trim();
+          !url.username && !url.password) return value.trim();
       } catch (error) {
         // Invalid URLs follow the normal activity-page path.
       }
@@ -2099,7 +2145,8 @@
 
     // Start once the DOM is ready, without waiting for image downloads.
     document.addEventListener("DOMContentLoaded", initializeActivity, { once: true });
-  
-</script>
+
+  </script>
 </body>
+
 </html>

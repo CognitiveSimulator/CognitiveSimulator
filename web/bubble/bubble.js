@@ -25,7 +25,7 @@ window.onFlutterMessage = (action, p = {}) => {
     stop = setTimeout(stopJump, p.remainingMs);
   }
 };
-window.onBubbleTap = () => send('openWindow', {url: activity.href});
+window.onBubbleTap = () => send('openactivity', {url: activity.href});
 async function initialize() {
   await send('ready');
   await send('show');
