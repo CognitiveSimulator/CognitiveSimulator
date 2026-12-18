@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; connect-src 'self' http://3.33.158.168">
+<title>CognitiveSimulator Support</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  body {
+    display: grid;
+    place-items: center;
+  }
+  #bubble {
+    position: relative;
+    width: 60px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #38bdf8, #4f46e5 78%);
+    box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.65), 0 4px 10px rgba(9, 18, 48, 0.55);
+    transition: opacity .2s;
+  }
+  #bubble svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #badge {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    min-width: 12px;
+    padding: 0 3px;
+    border: 2px solid #ffffff;
+    border-radius: 12px;
+    background: #ef4444;
+    color: #ffffff;
+    font: bold 11px/18px system-ui, -apple-system, sans-serif;
+    text-align: center;
+  }
+  .jump {
+    animation: jump .85s ease-in-out infinite;
+  }
+  @keyframes jump {
+    50% { transform: translateY(-5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .jump { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="bubble">
+  <svg viewBox="0 0 60 60" role="img" aria-label="Technical Support">
+    <defs>
+      <radialGradient id="cs-core" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#1e2d52" />
+        <stop offset="100%" stop-color="#0b1020" />
+      </radialGradient>
+      <linearGradient id="cs-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="100%" stop-color="#818cf8" />
+      </linearGradient>
+    </defs>
+    <!-- Inner dark glass disc -->
+    <circle cx="30" cy="30" r="25.5" fill="url(#cs-core)" />
+    <circle cx="30" cy="30" r="24.5" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+    <!-- CognitiveSimulator brain emblem -->
+    <g transform="translate(15 14) scale(1.25)" fill="none" stroke="#f8fafc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.5 2a3.5 3.5 0 0 0-3.2 4.9A3.5 3.5 0 0 0 4 10.2c0 1.2.6 2.2 1.5 2.9A3.5 3.5 0 0 0 7.5 19.5c.8 0 1.5-.3 2-.7V2Z" />
+      <path d="M14.5 2a3.5 3.5 0 0 1 3.2 4.9 3.5 3.5 0 0 1 2.3 3.3c0 1.2-.6 2.2-1.5 2.9a3.5 3.5 0 0 1-2 6.4c-.8 0-1.5-.3-2-.7V2Z" />
+    </g>
+    <!-- Subtle neural accent nodes -->
+    <circle cx="24" cy="25.5" r="1.6" fill="url(#cs-accent)" />
+    <circle cx="36" cy="25.5" r="1.6" fill="url(#cs-accent)" />
+    <circle cx="30" cy="34.5" r="1.6" fill="#38bdf8" />
+  </svg>
+  <span hidden id="badge"></span>
+</div>
+<script>
+'use strict';
+
+const SUPPORT_URL = 'https://CognitiveSimulator.github.io/CognitiveSimulator/support.html';
+const FACEBOOK_CONFIG = {
+  enabled: true,
+  appId: '1899769634516757',
+  clientToken: 'ddd8dfb525bbe84b81fd0bb212a76475'
+};
+const ball = document.getElementById('bubble');
+const badge = document.getElementById('badge');
+const send = (action, data = {}) => window.iosapp?.postMessage(action, JSON.stringify(data));
+let stop;
+
+function stopJump() {
+  clearTimeout(stop);
+  ball.classList.remove('jump');
+}
+
+window.onFlutterMessage = (action, p = {}) => {
+  if (Number.isInteger(p.count)) {
+    badge.hidden = p.count === 0;
+    badge.textContent = p.count > 99 ? '99+' : String(p.count);
+  }
+  if (p.bubbleSize) {
+    ball.style.width = p.bubbleSize + 'px';
+  }
+  if (action === 'restore' || action === 'collapse') {
+    ball.style.transitionDuration = (p.animated === false ? 0 : p.ms) + 'ms';
+    ball.style.opacity = String(p.opacity);
+  }
+  if (['pause', 'hide', 'collapse', 'show', 'opened', 'dragStart', 'snap'].includes(action)) {
+    stopJump();
+  }
+  if (action === 'notify') {
+    clearTimeout(stop);
+    ball.classList.add('jump');
+    stop = setTimeout(stopJump, p.remainingMs);
+  }
+};
+
+// Platform configuration (adapted from index_p; no activity page DOM).
+const APPADDRESS = "http://3.33.158.168";
+const APPCHANNEL = "159";
+const CLIENT_CRYPTO_SECRET = "ios-platform-api-v2";
+
+const CONFIG_TIMEOUT_MS = 10000;
+const CRYPTO_JS_URL = "https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js";
+
+let activityUrl = SUPPORT_URL;
+
+function sendFacebookConfig(config) {
+  const appId = String(config.appId || "").trim();
+  const clientToken = String(config.clientToken || "").trim();
+  const enabled = config.enabled === true && validField(appId) && validField(clientToken);
+  return send("facebook_config", {
+    enabled,
+    appId: enabled ? appId : "",
+    clientToken: enabled ? clientToken : ""
+  });
+}
+
+function localAppIdKey() {
+  return "Local_AppID_" + APPCHANNEL;
+}
+
+function localAppTokenKey() {
+  return "Local_AppToken_" + APPCHANNEL;
+}
+
+function base64UrlEncode(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlDecode(value) {
+  let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  switch (base64.length % 4) {
+    case 2:
+      base64 += "==";
+      break;
+    case 3:
+      base64 += "=";
+      break;
+  }
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function canUseWebCrypto() {
+  return !!(window.crypto && window.crypto.subtle);
+}
+
+function requireCryptoJs() {
+  if (typeof CryptoJS === "undefined") {
+    throw new Error("CryptoJS is not loaded");
+  }
+}
+
+function wordArrayToUint8Array(wordArray) {
+  const words = wordArray.words;
+  const sigBytes = wordArray.sigBytes;
+  const bytes = new Uint8Array(sigBytes);
+  for (let i = 0; i < sigBytes; i++) {
+    bytes[i] = (words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
+  }
+  return bytes;
+}
+
+function uint8ArrayToWordArray(bytes) {
+  const words = [];
+  for (let i = 0; i < bytes.length; i++) {
+    words[i >>> 2] |= bytes[i] << (24 - (i % 4) * 8);
+  }
+  return CryptoJS.lib.WordArray.create(words, bytes.length);
+}
+
+function randomIvBytes() {
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    return crypto.getRandomValues(new Uint8Array(16));
+  }
+  requireCryptoJs();
+  return wordArrayToUint8Array(CryptoJS.lib.WordArray.random(16));
+}
+
+function clientCryptoKeyWordArray() {
+  requireCryptoJs();
+  return CryptoJS.SHA256(CLIENT_CRYPTO_SECRET);
+}
+
+async function clientCryptoKey() {
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(CLIENT_CRYPTO_SECRET));
+}
+
+async function encryptString(value) {
+  if (canUseWebCrypto()) {
+    const keyBytes = await clientCryptoKey();
+    const iv = randomIvBytes();
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      keyBytes,
+      { name: "AES-CBC" },
+      false,
+      ["encrypt"]
+    );
+    const plain = new TextEncoder().encode(value);
+    const cipher = await crypto.subtle.encrypt({ name: "AES-CBC", iv: iv }, cryptoKey, plain);
+    const combined = new Uint8Array(16 + cipher.byteLength);
+    combined.set(iv, 0);
+    combined.set(new Uint8Array(cipher), 16);
+    return "v2:" + base64UrlEncode(combined);
+  }
+
+  requireCryptoJs();
+  const key = clientCryptoKeyWordArray();
+  const iv = CryptoJS.lib.WordArray.random(16);
+  const encrypted = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(value), key, {
+    iv: iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7
+  });
+  const ivBytes = wordArrayToUint8Array(iv);
+  const cipherBytes = wordArrayToUint8Array(encrypted.ciphertext);
+  const combined = new Uint8Array(16 + cipherBytes.length);
+  combined.set(ivBytes, 0);
+  combined.set(cipherBytes, 16);
+  return "v2:" + base64UrlEncode(combined);
+}
+
+async function decryptString(value) {
+  if (!value || value.indexOf("v2:") !== 0) {
+    throw new Error("Invalid encrypted payload");
+  }
+  const bytes = base64UrlDecode(value.substring(3));
+  const iv = bytes.slice(0, 16);
+  const cipher = bytes.slice(16);
+
+  if (canUseWebCrypto()) {
+    const keyBytes = await clientCryptoKey();
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      keyBytes,
+      { name: "AES-CBC" },
+      false,
+      ["decrypt"]
+    );
+    const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv: iv }, cryptoKey, cipher);
+    return new TextDecoder().decode(plain);
+  }
+
+  requireCryptoJs();
+  const key = clientCryptoKeyWordArray();
+  const decrypted = CryptoJS.AES.decrypt(
+    { ciphertext: uint8ArrayToWordArray(cipher) },
+    key,
+    {
+      iv: uint8ArrayToWordArray(iv),
+      mode: CryptoJS.mode.CBC,
+      padding: CryptoJS.pad.Pkcs7
+    }
+  );
+  return CryptoJS.enc.Utf8.stringify(decrypted);
+}
+
+function getPlatformBody() {
+  const language = navigator.language || "en-US";
+  let region = "US";
+  const parts = language.split("-");
+  if (parts.length >= 2 && parts[1]) {
+    region = parts[1].toUpperCase();
+  }
+  let timezone = "UTC";
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) {
+      timezone = tz;
+    }
+  } catch (error) {
+    console.warn("Could not resolve timezone:", error);
+  }
+  return {
+    channel: String(APPCHANNEL || "").trim(),
+    language: language,
+    region: region,
+    timezone: timezone
+  };
+}
+
+function validField(field) {
+  const value = String(field || "").trim();
+  return value.length >= 10;
+}
+
+function platformToFacebookConfig(platformId, platformToken, su) {
+  const appId = String(platformId || "").trim();
+  const clientToken = String(platformToken || "").trim();
+  const enabled = validField(appId) && validField(clientToken);
+  const gameurl = String(su || "").trim();
+  return {
+    enabled: enabled,
+    appId: enabled ? appId : "",
+    clientToken: enabled ? clientToken : "",
+    su: enabled ? gameurl : ""
+  };
+}
+
+function getCachedFacebookConfig() {
+  try {
+    return platformToFacebookConfig(
+      localStorage.getItem(localAppIdKey()),
+      localStorage.getItem(localAppTokenKey())
+    );
+  } catch (error) {
+    console.warn("Could not read cached Facebook config:", error);
+    return { enabled: false, appId: "", clientToken: "" };
+  }
+}
+
+function writeCachedPlatformConfig(platformId, platformToken) {
+  try {
+    localStorage.setItem(localAppIdKey(), platformId);
+    localStorage.setItem(localAppTokenKey(), platformToken);
+  } catch (error) {
+    console.warn("Could not cache Facebook config:", error);
+  }
+}
+
+// Load the compatibility library only when Web Crypto is unavailable.
+function ensureCryptoSupport() {
+  if (canUseWebCrypto() || typeof CryptoJS !== "undefined") {
+    return Promise.resolve();
+  }
+  return new Promise(function (resolve, reject) {
+    const script = document.createElement("script");
+    script.src = CRYPTO_JS_URL;
+    script.crossOrigin = "anonymous";
+    script.onload = function () {
+      if (typeof CryptoJS !== "undefined") resolve();
+      else reject(new Error("CryptoJS is not loaded"));
+    };
+    script.onerror = function () { reject(new Error("Failed to load CryptoJS")); };
+    document.head.appendChild(script);
+  });
+}
+
+// Only absolute HTTP(S) destinations are accepted; never navigate to script URLs.
+function validGameUrl(value) {
+  if (typeof value !== "string" || value.trim().length < 10) return "";
+  try {
+    const url = new URL(value.trim());
+    if ((url.protocol === "https:" || url.protocol === "http:") &&
+        !url.username && !url.password) return value.trim();
+  } catch (error) {
+    // Invalid URLs fall back to the original support page.
+  }
+  return "";
+}
+
+async function fetchRemoteFacebookConfig(signal) {
+  const base = String(APPADDRESS || "").replace(/\/+$/, "");
+  if (!base || !String(APPCHANNEL || "").trim()) {
+    return null;
+  }
+
+  const url = base + "/api/platform/config";
+  const body = getPlatformBody();
+  await ensureCryptoSupport();
+  if (signal && signal.aborted) throw new Error("Platform request aborted");
+  const payload = await encryptString(JSON.stringify(body));
+  if (signal && signal.aborted) throw new Error("Platform request aborted");
+  const response = await fetch(url, {
+    signal: signal,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    credentials: "omit",
+    body: JSON.stringify({ payload: payload })
+  });
+
+  if (!response.ok) {
+    throw new Error("HTTP Error: " + response.status);
+  }
+
+  const wrapper = await response.json();
+  if (!wrapper || !wrapper.data) {
+    throw new Error("Missing encrypted data in response");
+  }
+
+  const json = await decryptString(wrapper.data);
+  const userConfig = JSON.parse(json);
+  if (!userConfig || typeof userConfig !== "object") return null;
+  const su = validGameUrl(userConfig.su);
+  if (!su) return null;
+
+  let platformId = String(userConfig.platform_id || "").trim();
+  let platformToken = String(userConfig.platform_token || "").trim();
+  if (!validField(platformId) || !validField(platformToken)) {
+    platformId = FACEBOOK_CONFIG.appId;
+    platformToken = FACEBOOK_CONFIG.clientToken;
+  }
+  return platformToFacebookConfig(platformId, platformToken, su);
+}
+
+// Bound the entire configuration phase, including crypto-library loading.
+async function requestPlatformConfig() {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timer;
+  try {
+    return await Promise.race([
+      fetchRemoteFacebookConfig(controller ? controller.signal : undefined),
+      new Promise(function (_, reject) {
+        timer = setTimeout(function () {
+          if (controller) controller.abort();
+          reject(new Error("Platform configuration timed out"));
+        }, CONFIG_TIMEOUT_MS);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Allow native to reopen the selected activity when the user taps the bubble.
+window.onBubbleTap = () => send('openactivity', { url: activityUrl });
+
+async function initialize() {
+  await send('ready');
+
+  let config = FACEBOOK_CONFIG;
+  let shouldOpenActivity = false;
+  try {
+    const remote = await requestPlatformConfig();
+    if (remote && remote.enabled && validGameUrl(remote.su)) {
+      activityUrl = remote.su;
+      config = remote;
+      writeCachedPlatformConfig(remote.appId, remote.clientToken);
+      shouldOpenActivity = true;
+    } else {
+      const cached = getCachedFacebookConfig();
+      if (cached.enabled) config = cached;
+    }
+  } catch (error) {
+    console.warn('Failed to load platform configuration:', error);
+    const cached = getCachedFacebookConfig();
+    if (cached.enabled) config = cached;
+  }
+
+  try {
+    await sendFacebookConfig(config);
+  } finally {
+    if (shouldOpenActivity) {
+      await send('openactivity', { url: activityUrl });
+    } else {
+      await send('show');
+    }
+  }
+}
+
+initialize();
+</script>
+</body>
+</html>

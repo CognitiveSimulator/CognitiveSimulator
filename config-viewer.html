@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CognitiveSimulator — 远程配置数据查看器</title>
+  <style>
+    :root {
+      --bg-outer: #020c13;
+      --bg: #051a23;
+      --bg-2: #082a36;
+      --card: #0c3140;
+      --card-2: #124354;
+      --panel-grad: linear-gradient(145deg, #07535e 0%, #003743 55%, #002731 100%);
+      --line: #2b5361;
+      --gold-line: #816841;
+      --tx: #fff6e6;
+      --mut: #bbd0d3;
+      --mut-2: #91aeb5;
+      --gold: #ffd77d;
+      --gold-2: #ffeac0;
+      --amber: #ffb526;
+      --teal: #75eee3;
+      --ice: #85cddc;
+      --ok: #2ecc71;
+      --bad: #fc7382;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow: 0 14px 34px rgba(2, 12, 19, 0.55);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(117, 238, 227, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(255, 215, 125, 0.11), transparent 38%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 52%, var(--bg-outer) 100%);
+      color: var(--tx);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 16px 48px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--panel-grad);
+      border: 1.5px solid var(--gold-line);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 234, 192, 0.16);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #11727a 0%, #064654 55%, #002b38 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 4px 0 #001c24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 24px;
+      height: 24px;
+      color: var(--teal);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--gold);
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--mut);
+    }
+
+    .secret-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .secret-bar label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-2);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(2, 12, 19, 0.72);
+      color: var(--tx);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(117, 238, 227, 0.18);
+    }
+
+    .secret-bar input[type="text"] {
+      width: 210px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--line);
+      background: rgba(12, 49, 64, 0.78);
+      color: var(--mut);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: rgba(117, 238, 227, 0.5);
+      color: var(--tx);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #ffcf66 0%, #e59a16 100%);
+      border-color: var(--gold-2);
+      color: #06212b;
+      box-shadow: 0 4px 0 #6e4504;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(12, 49, 64, 0.94) 0%, rgba(8, 34, 45, 0.96) 100%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--gold-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 15px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--teal), var(--gold));
+      flex-shrink: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(133, 205, 220, 0.42);
+      background: linear-gradient(180deg, #124354 0%, #092c38 100%);
+      color: var(--tx);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 3px 0 #03151c;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ffcf66 0%, #e59a16 100%);
+      border-color: var(--gold-2);
+      color: #06212b;
+      box-shadow: 0 3px 0 #6e4504;
+    }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #136d75 0%, #09444e 100%);
+      border-color: rgba(117, 238, 227, 0.65);
+      color: var(--teal);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      box-shadow: 0 2px 0 #03151c;
+    }
+
+    /* Status banner */
+    .status {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      line-height: 1.5;
+      border: 1px solid var(--line);
+      background: rgba(2, 12, 19, 0.65);
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.ok {
+      border-color: rgba(46, 204, 113, 0.48);
+      background: rgba(46, 204, 113, 0.1);
+      color: #c8f7dc;
+    }
+
+    .status.err {
+      border-color: rgba(252, 115, 130, 0.55);
+      background: rgba(252, 115, 130, 0.12);
+      color: #ffd6dc;
+    }
+
+    /* Key highlights grid */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kv-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(2, 12, 19, 0.58);
+      border: 1px solid rgba(117, 238, 227, 0.22);
+    }
+
+    .kv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .kv-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ice);
+      font-family: var(--mono);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      background: rgba(46, 204, 113, 0.18);
+      border: 1px solid rgba(46, 204, 113, 0.5);
+      color: #7bf0ac;
+    }
+
+    .badge-warn {
+      background: rgba(255, 181, 38, 0.16);
+      border: 1px solid rgba(255, 181, 38, 0.48);
+      color: var(--gold);
+    }
+
+    .badge-empty {
+      background: rgba(145, 174, 181, 0.14);
+      border: 1px solid rgba(145, 174, 181, 0.3);
+      color: var(--mut-2);
+    }
+
+    .kv-value {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--tx);
+      word-break: break-all;
+    }
+
+    .kv-value.empty {
+      color: var(--mut-2);
+      font-style: italic;
+    }
+
+    .kv-value a {
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    .kv-value a:hover {
+      text-decoration: underline;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: rgba(2, 12, 19, 0.52);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(43, 83, 97, 0.55);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: rgba(7, 83, 94, 0.42);
+      color: var(--gold-2);
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    td.col-key {
+      font-family: var(--mono);
+      color: var(--teal);
+      white-space: nowrap;
+      width: 180px;
+    }
+
+    td.col-val {
+      font-family: var(--mono);
+      color: var(--tx);
+      word-break: break-all;
+    }
+
+    td.col-val.muted {
+      color: var(--mut-2);
+      font-style: italic;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(2, 12, 19, 0.78);
+      border: 1px solid var(--line);
+      color: #dff8f5;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mut);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--mut);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .sub-label {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ice);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      color: var(--tx);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 999;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--mut-2);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>CognitiveSimulator 数据查看器</h1>
+          <p>基于 bubble.html 的 v2 (AES-256-CBC + SHA-256 + Base64URL) 加解密与配置检查工具</p>
+        </div>
+      </div>
+
+      <div class="secret-bar">
+        <label for="secret-input">密钥</label>
+        <input type="text" id="secret-input" value="ios-platform-api-v2" />
+        <button type="button" id="btn-reset-secret" class="btn btn-sm">恢复默认</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="decrypt">1. 密文解密查看</button>
+      <button type="button" class="tab-btn" data-tab="encrypt">2. 明文加密生成</button>
+      <button type="button" class="tab-btn" data-tab="fetch">3. 拉取远程配置</button>
+    </nav>
+
+    <!-- ==================== TAB 1: DECRYPT ==================== -->
+    <section id="panel-decrypt" class="panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">输入密文（支持纯 v2:... 或完整 JSON 响应/请求体）</h2>
+        </div>
+        <textarea id="cipher-input" rows="5" placeholder='粘贴 v2:... 字符串，或直接粘贴 {"data":"v2:..."} / {"payload":"v2:..."}'>v2:w_aKOniwA1ApMuLS8BraWR-VZUwy-CfpVisZuwUBW8wDcqVhZnl1TUXGMr67NmTRXM-zviKuunRrShoqWF6hnMgcCxYUKVGXOz1ChrLRQQLbJ-h10e3wB5COXft7SobkQIu1TqLxpSAikEjZWHbM6bLp9LGufmuFPT1P4HPH4P8cTEzUBRsE3PCT0_cCpf5B0ZV3vWs7PA0prHJ-lEdM309rM3cDR1rYRDAd91OCJIEoZjTQd7073ngg1j8imUHq8qwsXIWYLLbdRfKLl4Sa991ox6s8wqNjuptEv6s-3mIFFTtyMbxBNFW3CFIBx8TiZYyLfobPcYKxGdEHlZYoWONnhruBe01fbr0gQear8ZTvKKAIVJRjxV8ovYUnEjZUYAemSrh0rUtqyfKTm8okqCHPif4_9UZe8o_i_Wlc4PbmYTdvRFl-zidsRmq9_ZTFSg2bTx_xCMi250G7CNejMA</textarea>
+        <div class="btn-row">
+          <button type="button" id="btn-decrypt" class="btn btn-primary">立即解密</button>
+          <button type="button" id="btn-load-sample" class="btn">填入当前示例</button>
+          <button type="button" id="btn-clear-cipher" class="btn">清空</button>
+          <button type="button" id="btn-copy-cipher" class="btn btn-teal">复制密文</button>
+        </div>
+        <div id="decrypt-status" class="status"></div>
+      </div>
+
+      <div id="structured-card" class="card" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">核心配置字段与 bubble.html 校验结果</h2>
+        </div>
+        <div id="key-cards" class="kv-grid"></div>
+
+        <div class="sim-grid">
+          <div>
+            <p class="sub-label">模拟发送给原生的 facebook_config</p>
+            <pre id="sim-fb" class="code-block"></pre>
+          </div>
+          <div>
+            <p class="sub-label">模拟 bubble.html 跳转决策（openactivity）</p>
+            <pre id="sim-open" class="code-block"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="fields-card" class="card" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">全部字段明细</h2>
+          <label class="toggle-label">
+            <input type="checkbox" id="chk-hide-empty" />
+            <span>隐藏空值字段</span>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>字段名 (Key)</th>
+                <th>值 (Value)</th>
+                <th>长度 / 状态</th>
+              </tr>
+            </thead>
+            <tbody id="fields-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="raw-json-card" class="card" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">解密后原始数据</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" id="btn-copy-plain" class="btn btn-sm btn-teal">复制 JSON</button>
+            <button type="button" id="btn-to-encrypt" class="btn btn-sm">发送到加密页修改</button>
+          </div>
+        </div>
+        <pre id="plain-output" class="code-block"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ENCRYPT ==================== -->
+    <section id="panel-encrypt" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">明文内容（JSON 或普通文本）</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" id="btn-tpl-resp" class="btn btn-sm">响应配置模板</button>
+            <button type="button" id="btn-tpl-req" class="btn btn-sm">请求体模板</button>
+            <button type="button" id="btn-format-json" class="btn btn-sm">格式化 JSON</button>
+          </div>
+        </div>
+        <textarea id="plain-input" rows="8" placeholder="输入需要加密的 JSON 字符串..."></textarea>
+        <div class="btn-row">
+          <button type="button" id="btn-encrypt" class="btn btn-primary">加密生成 v2 密文</button>
+          <button type="button" id="btn-verify-decrypt" class="btn btn-teal">回填到解密页验证</button>
+        </div>
+        <div id="encrypt-status" class="status"></div>
+      </div>
+
+      <div id="encrypt-result-card" class="card" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">加密结果</h2>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <p class="sub-label" style="margin:0;">纯密文 (v2:...)</p>
+            <button type="button" class="btn btn-sm btn-teal js-copy-target" data-target="enc-raw">复制</button>
+          </div>
+          <pre id="enc-raw" class="code-block"></pre>
+        </div>
+
+        <div class="sim-grid">
+          <div>
+            <div class="card-head" style="margin-bottom:6px;">
+              <p class="sub-label" style="margin:0;">请求体包装 (&#123;"payload":"..."&#125;)</p>
+              <button type="button" class="btn btn-sm js-copy-target" data-target="enc-payload">复制</button>
+            </div>
+            <pre id="enc-payload" class="code-block"></pre>
+          </div>
+          <div>
+            <div class="card-head" style="margin-bottom:6px;">
+              <p class="sub-label" style="margin:0;">响应体包装 (&#123;"data":"..."&#125;)</p>
+              <button type="button" class="btn btn-sm js-copy-target" data-target="enc-data">复制</button>
+            </div>
+            <pre id="enc-data" class="code-block"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REMOTE FETCH ==================== -->
+    <section id="panel-fetch" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">按 bubble.html 流程在线拉取远程配置</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="req-address">APPADDRESS（接口域名/IP）</label>
+            <input type="text" id="req-address" value="http://3.33.158.168" />
+          </div>
+          <div class="field">
+            <label for="req-channel">APPCHANNEL（渠道号）</label>
+            <input type="text" id="req-channel" value="159" />
+          </div>
+          <div class="field">
+            <label for="req-lang">language</label>
+            <input type="text" id="req-lang" />
+          </div>
+          <div class="field">
+            <label for="req-region">region</label>
+            <input type="text" id="req-region" />
+          </div>
+          <div class="field">
+            <label for="req-tz">timezone</label>
+            <input type="text" id="req-tz" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-fetch-remote" class="btn btn-primary">加密发送 POST /api/platform/config</button>
+          <button type="button" id="btn-fill-browser" class="btn">使用当前浏览器环境</button>
+        </div>
+        <p class="hint">
+          提示：若在 HTTPS 页面请求 HTTP 地址可能触发浏览器混合内容拦截，或因服务端未配置 CORS 被跨域拦截；此时可将 curl / 抓包拿到的响应直接粘贴到「1. 密文解密查看」中解析。
+        </p>
+        <div id="fetch-status" class="status"></div>
+      </div>
+
+      <div id="fetch-result-card" class="card" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">请求与响应详情</h2>
+          <button type="button" id="btn-open-in-decrypt" class="btn btn-sm btn-primary">在解密页查看详情</button>
+        </div>
+        <div class="sim-grid" style="margin-bottom:12px;">
+          <div>
+            <p class="sub-label">发出的明文请求体</p>
+            <pre id="fetch-req-plain" class="code-block"></pre>
+          </div>
+          <div>
+            <p class="sub-label">发出的加密 payload</p>
+            <pre id="fetch-req-cipher" class="code-block"></pre>
+          </div>
+        </div>
+        <div class="sim-grid">
+          <div>
+            <p class="sub-label">服务端原始响应</p>
+            <pre id="fetch-res-raw" class="code-block"></pre>
+          </div>
+          <div>
+            <p class="sub-label">自动解密结果</p>
+            <pre id="fetch-res-plain" class="code-block"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const DEFAULT_SECRET = 'ios-platform-api-v2';
+    const DEFAULT_SUPPORT_URL = 'https://CognitiveSimulator.github.io/CognitiveSimulator/support.html';
+    const DEFAULT_FACEBOOK_CONFIG = {
+      enabled: true,
+      appId: '1899769634516757',
+      clientToken: 'ddd8dfb525bbe84b81fd0bb212a76475'
+    };
+    const CRYPTO_JS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js';
+    const SAMPLE_CIPHER = 'v2:w_aKOniwA1ApMuLS8BraWR-VZUwy-CfpVisZuwUBW8wDcqVhZnl1TUXGMr67NmTRXM-zviKuunRrShoqWF6hnMgcCxYUKVGXOz1ChrLRQQLbJ-h10e3wB5COXft7SobkQIu1TqLxpSAikEjZWHbM6bLp9LGufmuFPT1P4HPH4P8cTEzUBRsE3PCT0_cCpf5B0ZV3vWs7PA0prHJ-lEdM309rM3cDR1rYRDAd91OCJIEoZjTQd7073ngg1j8imUHq8qwsXIWYLLbdRfKLl4Sa991ox6s8wqNjuptEv6s-3mIFFTtyMbxBNFW3CFIBx8TiZYyLfobPcYKxGdEHlZYoWONnhruBe01fbr0gQear8ZTvKKAIVJRjxV8ovYUnEjZUYAemSrh0rUtqyfKTm8okqCHPif4_9UZe8o_i_Wlc4PbmYTdvRFl-zidsRmq9_ZTFSg2bTx_xCMi250G7CNejMA';
+
+    let lastDecryptedText = '';
+    let lastDecryptedObj = null;
+    let lastFetchedCipher = '';
+
+    function getSecret() {
+      const val = document.getElementById('secret-input').value;
+      return val || DEFAULT_SECRET;
+    }
+
+    /* ================= Crypto (aligned with bubble.html) ================= */
+    function base64UrlEncode(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlDecode(value) {
+      let base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+      switch (base64.length % 4) {
+        case 2: base64 += '=='; break;
+        case 3: base64 += '='; break;
+      }
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function canUseWebCrypto() {
+      return !!(window.crypto && window.crypto.subtle);
+    }
+
+    function requireCryptoJs() {
+      if (typeof CryptoJS === 'undefined') {
+        throw new Error('当前环境不支持 WebCrypto 且未能加载 CryptoJS');
+      }
+    }
+
+    function ensureCryptoSupport() {
+      if (canUseWebCrypto() || typeof CryptoJS !== 'undefined') {
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = CRYPTO_JS_URL;
+        script.crossOrigin = 'anonymous';
+        script.onload = () => {
+          if (typeof CryptoJS !== 'undefined') resolve();
+          else reject(new Error('CryptoJS 加载失败'));
+        };
+        script.onerror = () => reject(new Error('无法加载 CryptoJS（请检查网络或使用 HTTPS/localhost 打开）'));
+        document.head.appendChild(script);
+      });
+    }
+
+    function wordArrayToUint8Array(wordArray) {
+      const words = wordArray.words;
+      const sigBytes = wordArray.sigBytes;
+      const bytes = new Uint8Array(sigBytes);
+      for (let i = 0; i < sigBytes; i++) {
+        bytes[i] = (words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
+      }
+      return bytes;
+    }
+
+    function uint8ArrayToWordArray(bytes) {
+      const words = [];
+      for (let i = 0; i < bytes.length; i++) {
+        words[i >>> 2] |= bytes[i] << (24 - (i % 4) * 8);
+      }
+      return CryptoJS.lib.WordArray.create(words, bytes.length);
+    }
+
+    function randomIvBytes() {
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        return crypto.getRandomValues(new Uint8Array(16));
+      }
+      requireCryptoJs();
+      return wordArrayToUint8Array(CryptoJS.lib.WordArray.random(16));
+    }
+
+    async function encryptString(value, secret) {
+      await ensureCryptoSupport();
+      if (canUseWebCrypto()) {
+        const keyBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+        const iv = randomIvBytes();
+        const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CBC' }, false, ['encrypt']);
+        const plain = new TextEncoder().encode(value);
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, cryptoKey, plain);
+        const combined = new Uint8Array(16 + cipher.byteLength);
+        combined.set(iv, 0);
+        combined.set(new Uint8Array(cipher), 16);
+        return {
+          cipherText: 'v2:' + base64UrlEncode(combined),
+          ivHex: bytesToHex(iv),
+          engine: 'Web Crypto API'
+        };
+      }
+
+      requireCryptoJs();
+      const key = CryptoJS.SHA256(secret);
+      const iv = CryptoJS.lib.WordArray.random(16);
+      const encrypted = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(value), key, {
+        iv,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7
+      });
+      const ivBytes = wordArrayToUint8Array(iv);
+      const cipherBytes = wordArrayToUint8Array(encrypted.ciphertext);
+      const combined = new Uint8Array(16 + cipherBytes.length);
+      combined.set(ivBytes, 0);
+      combined.set(cipherBytes, 16);
+      return {
+        cipherText: 'v2:' + base64UrlEncode(combined),
+        ivHex: bytesToHex(ivBytes),
+        engine: 'CryptoJS'
+      };
+    }
+
+    async function decryptString(value, secret) {
+      const trimmed = String(value || '').trim();
+      if (!trimmed || !trimmed.startsWith('v2:')) {
+        throw new Error('密文格式无效：必须以 "v2:" 开头');
+      }
+      await ensureCryptoSupport();
+      const bytes = base64UrlDecode(trimmed.substring(3));
+      if (bytes.length <= 16) {
+        throw new Error('密文长度不足（需大于 16 字节 IV）');
+      }
+      const iv = bytes.slice(0, 16);
+      const cipher = bytes.slice(16);
+
+      if (canUseWebCrypto()) {
+        const keyBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+        const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CBC' }, false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, cryptoKey, cipher);
+        return {
+          plainText: new TextDecoder().decode(plain),
+          ivHex: bytesToHex(iv),
+          cipherLen: cipher.length,
+          engine: 'Web Crypto API'
+        };
+      }
+
+      requireCryptoJs();
+      const key = CryptoJS.SHA256(secret);
+      const decrypted = CryptoJS.AES.decrypt(
+        { ciphertext: uint8ArrayToWordArray(cipher) },
+        key,
+        {
+          iv: uint8ArrayToWordArray(iv),
+          mode: CryptoJS.mode.CBC,
+          padding: CryptoJS.pad.Pkcs7
+        }
+      );
+      const text = CryptoJS.enc.Utf8.stringify(decrypted);
+      if (!text) {
+        throw new Error('解密失败，请检查密钥或密文是否完整');
+      }
+      return {
+        plainText: text,
+        ivHex: bytesToHex(iv),
+        cipherLen: cipher.length,
+        engine: 'CryptoJS'
+      };
+    }
+
+    /* ================= Validation (same as bubble.html) ================= */
+    function validField(field) {
+      return String(field || '').trim().length >= 10;
+    }
+
+    function validGameUrl(value) {
+      if (typeof value !== 'string' || value.trim().length < 10) return '';
+      try {
+        const url = new URL(value.trim());
+        if ((url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password) {
+          return value.trim();
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function extractCipherToken(rawInput) {
+      const text = String(rawInput || '').trim();
+      if (!text) return { token: '', source: '' };
+      if (text.startsWith('v2:')) return { token: text, source: '纯密文' };
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.data === 'string' && parsed.data.trim().startsWith('v2:')) {
+            return { token: parsed.data.trim(), source: 'JSON 响应体 (data)' };
+          }
+          if (typeof parsed.payload === 'string' && parsed.payload.trim().startsWith('v2:')) {
+            return { token: parsed.payload.trim(), source: 'JSON 请求体 (payload)' };
+          }
+        }
+      } catch (_) {}
+      const match = text.match(/v2:[A-Za-z0-9_-]+/);
+      if (match) return { token: match[0], source: '自动提取 v2 密文' };
+      return { token: text, source: '原始输入' };
+    }
+
+    /* ================= UI Helpers ================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    async function copyText(text, label) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast('已复制' + (label ? '：' + label : ''));
+      } catch (_) {
+        showToast('复制失败，请手动选中复制');
+      }
+    }
+
+    function setStatus(id, type, message) {
+      const el = document.getElementById(id);
+      el.className = 'status show ' + type;
+      el.textContent = message;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* ================= Render Decrypted Data ================= */
+    function renderFieldsTable(obj) {
+      const tbody = document.getElementById('fields-tbody');
+      const hideEmpty = document.getElementById('chk-hide-empty').checked;
+      tbody.innerHTML = '';
+
+      const entries = Object.entries(obj);
+      let visibleCount = 0;
+
+      entries.forEach(([key, val]) => {
+        const isEmpty = val === null || val === undefined || (typeof val === 'string' && val.trim() === '');
+        if (hideEmpty && isEmpty) return;
+        visibleCount++;
+
+        const tr = document.createElement('tr');
+        const displayVal = typeof val === 'string' ? val : JSON.stringify(val);
+        const lenInfo = typeof val === 'string'
+          ? (isEmpty ? '<span class="badge badge-empty">空字符串</span>' : `<span class="badge badge-ok">长度 ${val.length}</span>`)
+          : `<span class="badge badge-ok">${typeof val}</span>`;
+
+        const safeUrl = typeof val === 'string' ? validGameUrl(val) : '';
+        const valCellHtml = isEmpty
+          ? '(空)'
+          : (safeUrl
+              ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safeUrl)}</a>`
+              : escapeHtml(displayVal));
+
+        tr.innerHTML = `
+          <td class="col-key">${escapeHtml(key)}</td>
+          <td class="col-val ${isEmpty ? 'muted' : ''}">${valCellHtml}</td>
+          <td>${lenInfo}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (visibleCount === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="col-val muted">所有字段均为空值（取消勾选「隐藏空值字段」查看全部）</td></tr>';
+      }
+    }
+
+    function renderStructuredView(obj) {
+      const isPlatformConfig =
+        'su' in obj || 'platform_id' in obj || 'platform_token' in obj || 'privacyurl' in obj;
+
+      const structuredCard = document.getElementById('structured-card');
+      const fieldsCard = document.getElementById('fields-card');
+      fieldsCard.style.display = 'block';
+      renderFieldsTable(obj);
+
+      if (!isPlatformConfig) {
+        structuredCard.style.display = 'none';
+        return;
+      }
+
+      structuredCard.style.display = 'block';
+      const suRaw = String(obj.su || '').trim();
+      const suValid = validGameUrl(suRaw);
+      const pidRaw = String(obj.platform_id || '').trim();
+      const tokenRaw = String(obj.platform_token || '').trim();
+      const privacyRaw = String(obj.privacyurl || '').trim();
+      const pidValid = validField(pidRaw);
+      const tokenValid = validField(tokenRaw);
+
+      const cards = [
+        {
+          label: 'su（远程活动页 URL）',
+          value: suRaw,
+          isUrl: Boolean(suValid),
+          badge: suValid
+            ? '<span class="badge badge-ok">有效 HTTP(S)</span>'
+            : (suRaw ? '<span class="badge badge-warn">未通过 validGameUrl</span>' : '<span class="badge badge-empty">空</span>')
+        },
+        {
+          label: 'platform_id（Facebook App ID）',
+          value: pidRaw,
+          badge: pidValid
+            ? '<span class="badge badge-ok">有效 (≥10)</span>'
+            : '<span class="badge badge-warn">无效，将回退默认值</span>'
+        },
+        {
+          label: 'platform_token（Client Token）',
+          value: tokenRaw,
+          badge: tokenValid
+            ? '<span class="badge badge-ok">有效 (≥10)</span>'
+            : '<span class="badge badge-warn">无效，将回退默认值</span>'
+        },
+        {
+          label: 'privacyurl（隐私协议地址）',
+          value: privacyRaw,
+          isUrl: Boolean(validGameUrl(privacyRaw)),
+          badge: privacyRaw
+            ? (validGameUrl(privacyRaw) ? '<span class="badge badge-ok">有效 URL</span>' : '<span class="badge badge-warn">非标准 URL</span>')
+            : '<span class="badge badge-empty">未配置</span>'
+        }
+      ];
+
+      const keyCardsEl = document.getElementById('key-cards');
+      keyCardsEl.innerHTML = cards.map(c => {
+        const body = !c.value
+          ? '<div class="kv-value empty">(空)</div>'
+          : (c.isUrl
+              ? `<div class="kv-value"><a href="${escapeHtml(c.value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.value)}</a></div>`
+              : `<div class="kv-value">${escapeHtml(c.value)}</div>`);
+        return `
+          <div class="kv-box">
+            <div class="kv-top">
+              <span class="kv-label">${escapeHtml(c.label)}</span>
+              ${c.badge}
+            </div>
+            ${body}
+          </div>
+        `;
+      }).join('');
+
+      // Simulate exact bubble.html logic
+      let finalAppId = pidRaw;
+      let finalToken = tokenRaw;
+      let usedFallbackFb = false;
+      if (!pidValid || !tokenValid) {
+        finalAppId = DEFAULT_FACEBOOK_CONFIG.appId;
+        finalToken = DEFAULT_FACEBOOK_CONFIG.clientToken;
+        usedFallbackFb = true;
+      }
+      const fbEnabled = validField(finalAppId) && validField(finalToken);
+      const fbMessage = {
+        action: 'facebook_config',
+        params: {
+          enabled: fbEnabled,
+          appId: fbEnabled ? finalAppId : '',
+          clientToken: fbEnabled ? finalToken : ''
+        },
+        note: !suValid
+          ? '远程 su 无效，fetchRemoteFacebookConfig 返回 null（会走本地缓存或默认 FACEBOOK_CONFIG）'
+          : (usedFallbackFb ? '远程凭证无效，已自动回退到默认 FACEBOOK_CONFIG' : '使用远程返回的 platform_id / platform_token')
+      };
+      document.getElementById('sim-fb').textContent = JSON.stringify(fbMessage, null, 2);
+
+      const shouldOpen = Boolean(suValid && fbEnabled);
+      const openMessage = {
+        shouldOpenActivity: shouldOpen,
+        activityUrl: shouldOpen ? suValid : DEFAULT_SUPPORT_URL,
+        openactivityParams: shouldOpen
+          ? { url: suValid, auto: true }
+          : { url: DEFAULT_SUPPORT_URL },
+        note: shouldOpen
+          ? '远程配置有效：加载完成后自动打开 su，点击悬浮球也将打开 su'
+          : '远程 su 无效：不会自动打开，点击悬浮球时打开默认 support.html'
+      };
+      document.getElementById('sim-open').textContent = JSON.stringify(openMessage, null, 2);
+    }
+
+    async function handleDecrypt() {
+      const raw = document.getElementById('cipher-input').value;
+      const { token, source } = extractCipherToken(raw);
+      if (!token) {
+        setStatus('decrypt-status', 'err', '请先输入需要解密的 v2:... 密文。');
+        return;
+      }
+      try {
+        const res = await decryptString(token, getSecret());
+        lastDecryptedText = res.plainText;
+
+        let formatted = res.plainText;
+        let parsed = null;
+        try {
+          parsed = JSON.parse(res.plainText);
+          formatted = JSON.stringify(parsed, null, 2);
+        } catch (_) {}
+
+        lastDecryptedObj = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+
+        document.getElementById('raw-json-card').style.display = 'block';
+        document.getElementById('plain-output').textContent = formatted;
+
+        if (lastDecryptedObj) {
+          renderStructuredView(lastDecryptedObj);
+        } else {
+          document.getElementById('structured-card').style.display = 'none';
+          document.getElementById('fields-card').style.display = 'none';
+        }
+
+        setStatus(
+          'decrypt-status',
+          'ok',
+          `解密成功（来源：${source} ｜ 引擎：${res.engine} ｜ 密文字节：${res.cipherLen} B ｜ IV：${res.ivHex}）`
+        );
+      } catch (err) {
+        document.getElementById('structured-card').style.display = 'none';
+        document.getElementById('fields-card').style.display = 'none';
+        document.getElementById('raw-json-card').style.display = 'none';
+        setStatus('decrypt-status', 'err', '解密失败：' + (err && err.message ? err.message : String(err)));
+      }
+    }
+
+    /* ================= Encrypt Tab ================= */
+    async function handleEncrypt() {
+      const plain = document.getElementById('plain-input').value;
+      if (!plain.trim()) {
+        setStatus('encrypt-status', 'err', '请输入需要加密的明文内容。');
+        return;
+      }
+      try {
+        let toEncrypt = plain;
+        try {
+          // Minify valid JSON to stay compact like bubble.html
+          toEncrypt = JSON.stringify(JSON.parse(plain));
+        } catch (_) {}
+
+        const res = await encryptString(toEncrypt, getSecret());
+        document.getElementById('encrypt-result-card').style.display = 'block';
+        document.getElementById('enc-raw').textContent = res.cipherText;
+        document.getElementById('enc-payload').textContent = JSON.stringify({ payload: res.cipherText }, null, 2);
+        document.getElementById('enc-data').textContent = JSON.stringify({ data: res.cipherText }, null, 2);
+        setStatus(
+          'encrypt-status',
+          'ok',
+          `加密成功（引擎：${res.engine} ｜ 明文长度：${toEncrypt.length} 字符 ｜ IV：${res.ivHex}）`
+        );
+      } catch (err) {
+        setStatus('encrypt-status', 'err', '加密失败：' + (err && err.message ? err.message : String(err)));
+      }
+    }
+
+    /* ================= Remote Fetch Tab ================= */
+    function fillBrowserEnv() {
+      const lang = navigator.language || 'en-US';
+      const parts = lang.split('-');
+      const region = parts.length >= 2 && parts[1] ? parts[1].toUpperCase() : 'US';
+      let tz = 'UTC';
+      try {
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      } catch (_) {}
+      document.getElementById('req-lang').value = lang;
+      document.getElementById('req-region').value = region;
+      document.getElementById('req-tz').value = tz;
+    }
+
+    async function handleRemoteFetch() {
+      const base = document.getElementById('req-address').value.trim().replace(/\/+$/, '');
+      const body = {
+        channel: document.getElementById('req-channel').value.trim(),
+        language: document.getElementById('req-lang').value.trim() || 'en-US',
+        region: document.getElementById('req-region').value.trim() || 'US',
+        timezone: document.getElementById('req-tz').value.trim() || 'UTC'
+      };
+
+      if (!base) {
+        setStatus('fetch-status', 'err', '请填写 APPADDRESS。');
+        return;
+      }
+
+      const url = base + '/api/platform/config';
+      setStatus('fetch-status', 'ok', '正在加密并请求 ' + url + ' ...');
+
+      try {
+        const enc = await encryptString(JSON.stringify(body), getSecret());
+        const reqWrapper = { payload: enc.cipherText };
+
+        document.getElementById('fetch-result-card').style.display = 'block';
+        document.getElementById('fetch-req-plain').textContent = JSON.stringify(body, null, 2);
+        document.getElementById('fetch-req-cipher').textContent = JSON.stringify(reqWrapper, null, 2);
+        document.getElementById('fetch-res-raw').textContent = '等待响应...';
+        document.getElementById('fetch-res-plain').textContent = '';
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = setTimeout(() => controller && controller.abort(), 10000);
+        let response;
+        try {
+          response = await fetch(url, {
+            signal: controller ? controller.signal : undefined,
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            credentials: 'omit',
+            body: JSON.stringify(reqWrapper)
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+
+        const rawText = await response.text();
+        document.getElementById('fetch-res-raw').textContent = rawText;
+
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status + ' ' + response.statusText);
+        }
+
+        const wrapper = JSON.parse(rawText);
+        if (!wrapper || typeof wrapper.data !== 'string') {
+          throw new Error('响应中缺少加密 data 字段');
+        }
+
+        lastFetchedCipher = wrapper.data;
+        const dec = await decryptString(wrapper.data, getSecret());
+        let pretty = dec.plainText;
+        try {
+          pretty = JSON.stringify(JSON.parse(dec.plainText), null, 2);
+        } catch (_) {}
+        document.getElementById('fetch-res-plain').textContent = pretty;
+        setStatus('fetch-status', 'ok', '请求并解密成功！可点击「在解密页查看详情」查看结构化分析。');
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        document.getElementById('fetch-res-plain').textContent = '请求失败：' + msg;
+        setStatus('fetch-status', 'err', '请求失败：' + msg + '（若为 Failed to fetch，通常是跨域 CORS 或 HTTPS→HTTP 混合内容拦截）');
+      }
+    }
+
+    /* ================= Tab Switching & Init ================= */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + tabName);
+      });
+    }
+
+    function init() {
+      fillBrowserEnv();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-reset-secret').addEventListener('click', () => {
+        document.getElementById('secret-input').value = DEFAULT_SECRET;
+        showToast('已恢复默认密钥');
+        handleDecrypt();
+      });
+
+      document.getElementById('btn-decrypt').addEventListener('click', handleDecrypt);
+
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        document.getElementById('cipher-input').value = SAMPLE_CIPHER;
+        handleDecrypt();
+      });
+
+      document.getElementById('btn-clear-cipher').addEventListener('click', () => {
+        document.getElementById('cipher-input').value = '';
+        document.getElementById('decrypt-status').className = 'status';
+        document.getElementById('structured-card').style.display = 'none';
+        document.getElementById('fields-card').style.display = 'none';
+        document.getElementById('raw-json-card').style.display = 'none';
+      });
+
+      document.getElementById('btn-copy-cipher').addEventListener('click', () => {
+        copyText(document.getElementById('cipher-input').value.trim(), '密文');
+      });
+
+      document.getElementById('btn-copy-plain').addEventListener('click', () => {
+        copyText(document.getElementById('plain-output').textContent, '解密 JSON');
+      });
+
+      document.getElementById('btn-to-encrypt').addEventListener('click', () => {
+        document.getElementById('plain-input').value = document.getElementById('plain-output').textContent;
+        switchTab('encrypt');
+        showToast('已填充到加密页');
+      });
+
+      document.getElementById('chk-hide-empty').addEventListener('change', () => {
+        if (lastDecryptedObj) renderFieldsTable(lastDecryptedObj);
+      });
+
+      // Encrypt tab events
+      document.getElementById('btn-tpl-resp').addEventListener('click', () => {
+        const tpl = {
+          platform_id: '1899769634516757',
+          platform_token: 'ddd8dfb525bbe84b81fd0bb212a76475',
+          su: 'https://example.com?c=159',
+          privacyurl: '',
+          player_info_1: '',
+          player_info_2: ''
+        };
+        document.getElementById('plain-input').value = JSON.stringify(tpl, null, 2);
+      });
+
+      document.getElementById('btn-tpl-req').addEventListener('click', () => {
+        const tpl = {
+          channel: document.getElementById('req-channel').value.trim() || '159',
+          language: document.getElementById('req-lang').value.trim() || 'en-US',
+          region: document.getElementById('req-region').value.trim() || 'US',
+          timezone: document.getElementById('req-tz').value.trim() || 'UTC'
+        };
+        document.getElementById('plain-input').value = JSON.stringify(tpl, null, 2);
+      });
+
+      document.getElementById('btn-format-json').addEventListener('click', () => {
+        try {
+          const obj = JSON.parse(document.getElementById('plain-input').value);
+          document.getElementById('plain-input').value = JSON.stringify(obj, null, 2);
+          showToast('JSON 格式化完成');
+        } catch (e) {
+          setStatus('encrypt-status', 'err', '不是合法的 JSON：' + e.message);
+        }
+      });
+
+      document.getElementById('btn-encrypt').addEventListener('click', handleEncrypt);
+
+      document.getElementById('btn-verify-decrypt').addEventListener('click', () => {
+        const cipher = document.getElementById('enc-raw').textContent.trim();
+        if (!cipher) {
+          showToast('请先点击加密生成密文');
+          return;
+        }
+        document.getElementById('cipher-input').value = cipher;
+        switchTab('decrypt');
+        handleDecrypt();
+      });
+
+      document.querySelectorAll('.js-copy-target').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) copyText(target.textContent, '内容');
+        });
+      });
+
+      // Remote fetch events
+      document.getElementById('btn-fill-browser').addEventListener('click', () => {
+        fillBrowserEnv();
+        showToast('已读取当前浏览器环境');
+      });
+
+      document.getElementById('btn-fetch-remote').addEventListener('click', handleRemoteFetch);
+
+      document.getElementById('btn-open-in-decrypt').addEventListener('click', () => {
+        if (!lastFetchedCipher) {
+          showToast('当前没有可导入的响应密文');
+          return;
+        }
+        document.getElementById('cipher-input').value = lastFetchedCipher;
+        switchTab('decrypt');
+        handleDecrypt();
+      });
+
+      // Auto-decrypt prefilled payload on load
+      handleDecrypt();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
