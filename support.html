@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CognitiveSimulator - Technical Support</title>
+  <meta name="description" content="Official Technical Support and Help Center for CognitiveSimulator (com.cognitivesimulator.app)." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elevated: #121a30;
+      --bg-card: rgba(20, 29, 54, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #818cf8;
+      --success: #34d399;
+      --danger: #f87171;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.14), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* WebView-only elements remain hidden outside the in-app WebView */
+    .webview-only {
+      display: none !important;
+    }
+
+    body.in-webview .webview-only {
+      display: flex !important;
+    }
+
+    body.in-webview {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* Sticky WebView window control bar */
+    .webview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .webview-toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .webview-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+      flex-shrink: 0;
+    }
+
+    .webview-toolbar-title span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .webview-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .win-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .win-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .win-btn:active {
+      transform: scale(0.96);
+    }
+
+    .win-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--border-strong);
+      color: var(--primary);
+    }
+
+    .win-btn.win-btn-close {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fecaca;
+    }
+
+    .win-btn.win-btn-close:hover {
+      background: rgba(248, 113, 113, 0.24);
+    }
+
+    .win-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Hero card */
+    .hero {
+      position: relative;
+      padding: 24px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(22, 34, 66, 0.94), rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
+    }
+
+    .brand-icon svg {
+      width: 26px;
+      height: 26px;
+      color: #ffffff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hero-desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .pill code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--primary);
+      font-size: 11.5px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .btn-return {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #042013;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.34);
+    }
+
+    .btn-return:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--border-strong);
+    }
+
+    /* Section cards */
+    .card {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Contact card */
+    .contact-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      margin-bottom: 12px;
+    }
+
+    .contact-email-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .contact-email {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .contact-actions .btn {
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+
+    .tip-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .tip-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Training modules */
+    .module-group {
+      margin-bottom: 14px;
+    }
+
+    .module-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .module-group-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin: 0 0 8px;
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    /* FAQ accordion */
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .faq-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-body {
+      padding: 10px 15px 14px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .faq-body p {
+      margin: 0;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 12px 8px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Fixed WebView bottom "Return to Game" bar */
+    .webview-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(11, 16, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      justify-content: center;
+    }
+
+    .webview-bottom-bar .btn-return {
+      width: 100%;
+      max-width: 520px;
+      padding: 12px 18px;
+      font-size: 15px;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 200;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Compact layout for narrow floating WebView windows */
+    @media (max-width: 420px) {
+      .webview-toolbar {
+        padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      }
+
+      .win-btn {
+        padding: 0 7px;
+        height: 30px;
+        font-size: 11.5px;
+      }
+
+      .win-btn .btn-label {
+        display: none;
+      }
+
+      .container {
+        padding: 14px 12px 28px;
+      }
+
+      .hero, .card {
+        padding: 16px 14px;
+      }
+
+      .brand h1 {
+        font-size: 18px;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- WebView-only top window control bar -->
+  <header class="webview-toolbar webview-only" role="toolbar" aria-label="WebView Window Controls">
+    <div class="webview-toolbar-title">
+      <span class="webview-dot" aria-hidden="true"></span>
+      <span>CognitiveSimulator Support</span>
+    </div>
+    <div class="webview-controls">
+      <button type="button" id="btn-minimize" class="win-btn" title="Minimize" aria-label="Minimize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span class="btn-label">Minimize</span>
+      </button>
+      <button type="button" id="btn-maximize" class="win-btn" title="Maximize" aria-label="Maximize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+        </svg>
+        <span class="btn-label">Maximize</span>
+      </button>
+      <button type="button" id="btn-close" class="win-btn win-btn-close" title="Close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+        <span class="btn-label">Close</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero & primary actions -->
+    <section class="hero">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.5 2a3.5 3.5 0 0 0-3.2 4.9A3.5 3.5 0 0 0 4 10.2c0 1.2.6 2.2 1.5 2.9A3.5 3.5 0 0 0 7.5 19.5c.8 0 1.5-.3 2-.7V2Z"/>
+            <path d="M14.5 2a3.5 3.5 0 0 1 3.2 4.9 3.5 3.5 0 0 1 2.3 3.3c0 1.2-.6 2.2-1.5 2.9a3.5 3.5 0 0 1-2 6.4c-.8 0-1.5-.3-2-.7V2Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>CognitiveSimulator</h1>
+          <p class="brand-sub">Official Technical Support &amp; Help Center</p>
+        </div>
+      </div>
+
+      <p class="hero-desc">
+        Need help with CognitiveSimulator assessments, skill challenges, or found a bug? Browse the FAQ below or contact our support team directly.
+      </p>
+
+      <div class="meta-pills">
+        <span class="pill">App: <code>CognitiveSimulator</code></span>
+        <span class="pill">Bundle ID: <code>com.cognitivesimulator.app</code></span>
+      </div>
+
+      <div class="hero-actions">
+        <!-- Prominent WebView-only "Return to Game" button (sends the same 'close' message) -->
+        <button type="button" class="btn btn-return webview-only js-return-game">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Return to Game</span>
+        </button>
+
+        <!-- Privacy Policy button: uses openwindow in WebView, or opens a new tab in H5 browser -->
+        <a
+          href="https://CognitiveSimulator.github.io/CognitiveSimulator/privacy-policy.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary js-privacy-link"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Privacy Policy</span>
+        </a>
+
+        <a href="mailto:support@cognitivesimulator.com?subject=CognitiveSimulator%20Support" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <span>Contact Support</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Contact Support -->
+    <section class="card">
+      <h2 class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        <span>Contact Support</span>
+      </h2>
+
+      <div class="contact-box">
+        <div>
+          <div class="contact-email-label">Official Support Email</div>
+          <div class="contact-email">support@cognitivesimulator.com</div>
+        </div>
+        <div class="contact-actions">
+          <button type="button" id="btn-copy-email" class="btn btn-secondary">Copy Email</button>
+          <a href="mailto:support@cognitivesimulator.com?subject=CognitiveSimulator%20Support" class="btn btn-primary">Send Email</a>
+        </div>
+      </div>
+
+      <ul class="tip-list">
+        <li>When reporting an issue, please include your device model, OS version, affected training module, and steps to reproduce.</li>
+        <li>Our team typically responds via email within 1–2 business days.</li>
+      </ul>
+    </section>
+
+    <!-- Included Training Modules -->
+    <section class="card">
+      <h2 class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span>Included Training Modules</span>
+      </h2>
+
+      <div class="module-group">
+        <p class="module-group-title">Cognitive Assessments (11)</p>
+        <div class="tag-grid">
+          <span class="tag">Reaction Time</span>
+          <span class="tag">Aim Trainer</span>
+          <span class="tag">Schulte Table</span>
+          <span class="tag">Stroop Test</span>
+          <span class="tag">Number Memory</span>
+          <span class="tag">Sequence Memory</span>
+          <span class="tag">Object Tracking</span>
+          <span class="tag">Mental Rotation</span>
+          <span class="tag">Colour Discs</span>
+          <span class="tag">Time Perception</span>
+          <span class="tag">CPS Click</span>
+        </div>
+      </div>
+
+      <div class="module-group">
+        <p class="module-group-title">Skill Challenges (5)</p>
+        <div class="tag-grid">
+          <span class="tag">Coreball</span>
+          <span class="tag">Dino Run</span>
+          <span class="tag">Tap Clicker</span>
+          <span class="tag">Tap Counter</span>
+          <span class="tag">Key Check</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frequently Asked Questions -->
+    <section class="card">
+      <h2 class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Frequently Asked Questions</span>
+      </h2>
+
+      <details class="faq-item" open>
+        <summary>Where are my training records and personal bests stored?</summary>
+        <div class="faq-body">
+          <p>Your assessment history, personal best scores, and progress are stored locally on your device. Uninstalling the app or clearing app data will remove local records.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Why is there no sound or haptic feedback?</summary>
+        <div class="faq-body">
+          <p>Please check your device mute switch and media volume, and verify that sound effects and haptic feedback are enabled in the in-app settings.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>What should I do if the app crashes, lags, or displays improperly?</summary>
+        <div class="faq-body">
+          <p>Force-close and relaunch CognitiveSimulator, and ensure both your OS and the app are up to date. If the issue persists, email support@cognitivesimulator.com with your device model, OS version, and screenshots.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Where can I read the Privacy Policy?</summary>
+        <div class="faq-body">
+          <p>
+            You can review the full Privacy Policy anytime using the Privacy Policy button on this page.
+            <a
+              href="https://CognitiveSimulator.github.io/CognitiveSimulator/privacy-policy.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="js-privacy-link"
+              style="color: var(--primary); margin-left: 4px;"
+            >Open Privacy Policy →</a>
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <a
+          href="https://CognitiveSimulator.github.io/CognitiveSimulator/privacy-policy.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="js-privacy-link"
+        >Privacy Policy</a>
+        <a href="mailto:support@cognitivesimulator.com">support@cognitivesimulator.com</a>
+      </div>
+      <div>© <span id="year"></span> CognitiveSimulator · com.cognitivesimulator.app</div>
+    </footer>
+  </main>
+
+  <!-- WebView-only fixed bottom "Return to Game" bar -->
+  <div class="webview-bottom-bar webview-only">
+    <button type="button" class="btn btn-return js-return-game">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Return to Game</span>
+    </button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const CONFIG = {
+      appName: 'CognitiveSimulator',
+      packageName: 'com.cognitivesimulator.app',
+      supportEmail: 'support@cognitivesimulator.com',
+      privacyPolicyUrl: 'https://CognitiveSimulator.github.io/CognitiveSimulator/privacy-policy.html',
+      supportUrl: 'https://CognitiveSimulator.github.io/CognitiveSimulator/support.html'
+    };
+
+    let readySent = false;
+
+    /** Detect Flutter WebView (iosapp bridge) environment */
+    function isInWebView() {
+      return Boolean(window.iosapp && typeof window.iosapp.postMessage === 'function');
+    }
+
+    /** Send lowercase action + JSON params through the iosapp bridge */
+    function sendToNative(action, params = {}) {
+      if (!isInWebView()) return false;
+      try {
+        window.iosapp.postMessage(String(action).toLowerCase(), JSON.stringify(params));
+        return true;
+      } catch (err) {
+        console.error('[CognitiveSimulator Support] postMessage failed:', err);
+        return false;
+      }
+    }
+
+    /** Sync active button styling with window state */
+    function setWindowState(state) {
+      const normalized = String(state || '').toLowerCase();
+      document.body.dataset.state = normalized;
+      const minBtn = document.getElementById('btn-minimize');
+      const maxBtn = document.getElementById('btn-maximize');
+      if (minBtn) minBtn.classList.toggle('active', normalized === 'minimize');
+      if (maxBtn) maxBtn.classList.toggle('active', normalized === 'maximize');
+    }
+
+    /** Native-to-H5 state callback */
+    window.onFlutterMessage = function (action) {
+      setWindowState(action);
+    };
+
+    /** Toggle WebView controls and notify native side when ready */
+    function syncWebViewEnvironment() {
+      const inWebView = isInWebView();
+      document.body.classList.toggle('in-webview', inWebView);
+      if (inWebView && !readySent) {
+        readySent = true;
+        sendToNative('ready');
+      }
+      return inWebView;
+    }
+
+    /** Close WebView / Return to Game (both send the same 'close' message) */
+    function handleCloseOrReturnGame() {
+      sendToNative('close');
+    }
+
+    /** Open Privacy Policy via openwindow in WebView, or new browser tab in H5 */
+    function handlePrivacyClick(event) {
+      if (isInWebView()) {
+        event.preventDefault();
+        sendToNative('openwindow', { url: CONFIG.privacyPolicyUrl });
+      }
+    }
+
+    /** Show brief toast message */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    /** Copy support email address */
+    async function copySupportEmail() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(CONFIG.supportEmail);
+        } else {
+          const input = document.createElement('textarea');
+          input.value = CONFIG.supportEmail;
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          document.body.removeChild(input);
+        }
+        showToast('Copied: ' + CONFIG.supportEmail);
+      } catch (_) {
+        showToast('Copy failed. Please copy the email manually.');
+      }
+    }
+
+    function init() {
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+
+      document.getElementById('btn-minimize').addEventListener('click', () => {
+        setWindowState('minimize');
+        sendToNative('minimize');
+      });
+
+      document.getElementById('btn-maximize').addEventListener('click', () => {
+        setWindowState('maximize');
+        sendToNative('maximize');
+      });
+
+      document.getElementById('btn-close').addEventListener('click', handleCloseOrReturnGame);
+
+      document.querySelectorAll('.js-return-game').forEach((btn) => {
+        btn.addEventListener('click', handleCloseOrReturnGame);
+      });
+
+      document.querySelectorAll('.js-privacy-link').forEach((link) => {
+        link.addEventListener('click', handlePrivacyClick);
+      });
+
+      document.getElementById('btn-copy-email').addEventListener('click', copySupportEmail);
+
+      // Detect bridge injection (with short polling fallback for async injection)
+      if (!syncWebViewEnvironment()) {
+        let attempts = 0;
+        const timer = setInterval(() => {
+          attempts += 1;
+          if (syncWebViewEnvironment() || attempts >= 15) {
+            clearInterval(timer);
+          }
+        }, 100);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
